@@ -1,0 +1,206 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-cairo), var(--font-tajawal), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-tajawal), var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* AYMAN HOME MADABA brand tokens */
+  --color-forest: #20352A;
+  --color-forest-deep: #17271F;
+  --color-gold: #D3B77F;
+  --color-gold-soft: #E4D2A8;
+  --color-ivory: #F4F0E7;
+  --color-sage: #DCE0D4;
+  --color-charcoal: #292B27;
+  --color-warmwhite: #FCFAF5;
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: #FCFAF5;
+  --foreground: #292B27;
+  --card: #FFFFFF;
+  --card-foreground: #292B27;
+  --popover: #FFFFFF;
+  --popover-foreground: #292B27;
+  --primary: #20352A;
+  --primary-foreground: #F4F0E7;
+  --secondary: #F4F0E7;
+  --secondary-foreground: #20352A;
+  --muted: #EFE9DC;
+  --muted-foreground: #5C5F58;
+  --accent: #DCE0D4;
+  --accent-foreground: #20352A;
+  --destructive: #B23A48;
+  --border: #E7E1D2;
+  --input: #E7E1D2;
+  --ring: #D3B77F;
+  --chart-1: #20352A;
+  --chart-2: #D3B77F;
+  --chart-3: #DCE0D4;
+  --chart-4: #8A9B7E;
+  --chart-5: #B89968;
+  --sidebar: #FCFAF5;
+  --sidebar-foreground: #292B27;
+  --sidebar-primary: #20352A;
+  --sidebar-primary-foreground: #F4F0E7;
+  --sidebar-accent: #F4F0E7;
+  --sidebar-accent-foreground: #20352A;
+  --sidebar-border: #E7E1D2;
+  --sidebar-ring: #D3B77F;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "kern", "liga", "calt";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background-color: #D3B77F;
+    color: #17271F;
+  }
+}
+
+/* ---- Custom premium scrollbar ---- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #F4F0E7;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9B993;
+  border-radius: 8px;
+  border: 2px solid #F4F0E7;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #20352A;
+}
+
+/* ---- Fade-up entrance ---- */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  opacity: 0;
+}
+.reveal.is-visible {
+  animation: fadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.reveal-delay-1.is-visible { animation-delay: 80ms; }
+.reveal-delay-2.is-visible { animation-delay: 160ms; }
+.reveal-delay-3.is-visible { animation-delay: 240ms; }
+.reveal-delay-4.is-visible { animation-delay: 320ms; }
+.reveal-delay-5.is-visible { animation-delay: 400ms; }
+.reveal-delay-6.is-visible { animation-delay: 480ms; }
+
+/* ---- Subtle breathing for hero decoration ---- */
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.035); }
+}
+.ken-burns {
+  animation: breathe 8000ms ease-in-out infinite;
+}
+
+/* ---- Ken burns on hover for cards ---- */
+.kb-hover img {
+  transition: transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kb-hover:hover img {
+  transform: scale(1.06);
+}
+
+/* ---- Gold hairline divider ---- */
+.gold-rule {
+  height: 1px;
+  background: linear-gradient(to left, transparent, #D3B77F 35%, #D3B77F 65%, transparent);
+}
+
+/* ---- Underline grow for nav links ---- */
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: -6px;
+  width: 0;
+  height: 1.5px;
+  background: #D3B77F;
+  transition: width 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  width: 100%;
+}
+
+/* ---- Arabic numerals stay LTR inside RTL flow ---- */
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .ken-burns { animation: none !important; }
+  .kb-hover img { transition: none !important; }
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ---- Hide horizontal scrollbar on horizontal scrollers but keep functional ---- */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

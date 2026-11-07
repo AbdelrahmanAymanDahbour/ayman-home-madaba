@@ -1,0 +1,4 @@
+# Node.js version used during development and verified for production builds.
+# `nvm use` / `fnm use` will pick this up automatically.
+# Next.js 16 requires Node.js >= 18.18.0; we recommend the latest LTS (22.x).
+22
