@@ -1,6 +1,6 @@
-"use client";
-
+import Image from "next/image";
 import { BUSINESS } from "@/lib/brand";
+import { cn } from "@/lib/utils";
 
 export function About() {
   return (
@@ -13,19 +13,17 @@ export function About() {
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Image side */}
           <div className="reveal relative order-2 lg:order-1">
-            <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] overflow-hidden rounded-2xl">
-              { }
-              <img
+            <div className="relative aspect-4/5 sm:aspect-5/4 lg:aspect-4/5 overflow-hidden rounded-2xl">
+              <Image
                 src="/images/showcase-detail.jpg"
                 alt="تفاصيل أنيقة على مائدة طعام بلمسات ذهبية واخضر داكن"
-                loading="lazy"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="ken-burns size-full object-cover"
-                width={768}
-                height={1344}
               />
             </div>
             {/* floating badge */}
-            <div className="hidden sm:block absolute -bottom-6 -left-4 lg:-left-8 bg-forest text-warmwhite rounded-xl p-5 shadow-xl max-w-[230px]">
+            <div className="hidden sm:block absolute -bottom-6 -left-4 lg:-left-8 bg-forest text-warmwhite rounded-xl p-5 shadow-xl max-w-57.5">
               <p className="font-serif text-gold text-[11px] tracking-[0.28em] uppercase">
                 AYMAN HOME MADABA
               </p>
@@ -33,12 +31,12 @@ export function About() {
                 {BUSINESS.arName}
               </p>
               <p className="mt-2 text-xs text-ivory/70 leading-relaxed">
-                مادبا — الأردن
+                مادبا، الأردن — {BUSINESS.foundedLabel}
               </p>
             </div>
             {/* decorative outline */}
             <div
-              className="absolute -top-5 -right-5 w-28 h-28 border border-gold/40 rounded-xl -z-0"
+              className="absolute -top-5 -right-5 w-28 h-28 border border-gold/40 rounded-xl z-0"
               aria-hidden="true"
             />
           </div>
@@ -90,22 +88,22 @@ export function About() {
               </div>
             </div>
 
-            {/* Stats / facts (truthful, no invented numbers) */}
+            {/* Stats / facts (verified store facts) */}
             <dl className="reveal reveal-delay-5 mt-10 grid grid-cols-1 sm:grid-cols-3 gap-5 border-t border-border pt-8">
+              <div>
+                <dt className="font-serif text-gold text-xs tracking-[0.2em] uppercase">
+                  التأسيس والخبرة
+                </dt>
+                <dd className="mt-1.5 font-display text-base font-semibold text-forest leading-snug">
+                  {BUSINESS.foundedLabel} (أكثر من 25 عامًا)
+                </dd>
+              </div>
               <div>
                 <dt className="font-serif text-gold text-xs tracking-[0.2em] uppercase">
                   الموقع
                 </dt>
                 <dd className="mt-1.5 font-display text-base font-semibold text-forest leading-snug">
                   مادبا، الأردن
-                </dd>
-              </div>
-              <div>
-                <dt className="font-serif text-gold text-xs tracking-[0.2em] uppercase">
-                  التخصّص
-                </dt>
-                <dd className="mt-1.5 font-display text-base font-semibold text-forest leading-snug">
-                  الأدوات والمستلزمات المنزلية
                 </dd>
               </div>
               <div>
@@ -117,6 +115,49 @@ export function About() {
                 </dd>
               </div>
             </dl>
+
+            {/* Verified featured brands */}
+            <div className="reveal reveal-delay-6 mt-8 border-t border-border pt-7">
+              <p className="text-xs font-semibold text-muted-foreground">
+                من أبرز العلامات التجارية المتوفرة لدينا
+              </p>
+              <ul className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
+                {BUSINESS.featuredBrands.map((brand) => (
+                  <li
+                    key={brand.en}
+                    className="flex min-h-22 flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-warmwhite px-3 py-3 text-center transition-colors hover:border-gold/50"
+                  >
+                    {brand.logo ? (
+                      <>
+                        <Image
+                          src={brand.logo.src}
+                          alt={`شعار ${brand.ar} — ${brand.en}`}
+                          width={brand.logo.width}
+                          height={brand.logo.height}
+                          unoptimized={brand.logo.unoptimized}
+                          className={cn(
+                            "h-8 sm:h-9 w-auto max-w-full object-contain",
+                            brand.logo.blendMultiply && "mix-blend-multiply"
+                          )}
+                        />
+                        <span className="text-[11px] font-medium text-muted-foreground">
+                          {brand.ar}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-display text-base font-bold text-forest leading-tight">
+                          {brand.ar}
+                        </span>
+                        <span className="font-serif text-[11px] tracking-[0.18em] text-gold uppercase">
+                          {brand.en}
+                        </span>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </div>

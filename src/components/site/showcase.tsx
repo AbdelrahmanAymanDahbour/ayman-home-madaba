@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { CATEGORIES } from "@/lib/brand";
 
@@ -53,23 +54,25 @@ export function Showcase() {
         </div>
 
         {/* Mosaic */}
-        <div className="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 auto-rows-[180px] sm:auto-rows-[220px] lg:auto-rows-[240px] gap-3 sm:gap-4">
+        <div className="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-4 auto-rows-45 sm:auto-rows-55 lg:auto-rows-60 gap-3 sm:gap-4">
           {tiles.map((tile, i) => (
             <article
               key={tile.cat.slug + i}
               className={`reveal kb-hover group relative overflow-hidden rounded-xl ${tile.span}`}
               style={{ transitionDelay: `${i * 70}ms` }}
             >
-              { }
-              <img
+              <Image
                 src={tile.cat.image}
                 alt={tile.cat.name}
-                loading="lazy"
+                fill
+                sizes={
+                  tile.span.includes("lg:col-span-2")
+                    ? "50vw"
+                    : "(max-width: 1024px) 50vw, 25vw"
+                }
                 className="size-full object-cover"
-                width={1024}
-                height={1024}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/85 via-forest-deep/15 to-transparent transition-opacity duration-500 group-hover:from-forest-deep/95" />
+              <div className="absolute inset-0 bg-linear-to-t from-forest-deep/85 via-forest-deep/15 to-transparent transition-opacity duration-500 group-hover:from-forest-deep/95" />
               <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                 <div className="translate-y-1 transition-transform duration-500 group-hover:translate-y-0">
                   <span className="font-serif text-gold text-[10px] sm:text-xs tracking-[0.28em] uppercase block">

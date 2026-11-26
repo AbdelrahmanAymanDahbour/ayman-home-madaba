@@ -1,7 +1,9 @@
 "use client";
 
-import { ArrowLeft, Phone, MapPin } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, Phone, MapPin, MessageCircle, Award } from "lucide-react";
 import { BUSINESS } from "@/lib/brand";
+import { getGeneralWhatsAppUrl } from "@/lib/whatsapp";
 
 export function Hero() {
   const scrollTo = (id: string) => {
@@ -13,22 +15,21 @@ export function Hero() {
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="relative min-h-[100svh] flex items-end overflow-hidden bg-forest"
+      className="relative min-h-svh flex items-end overflow-hidden bg-forest"
     >
       {/* Background image with subtle breathing */}
       <div className="absolute inset-0">
-        { }
-        <img
+        <Image
           src="/images/hero.jpg"
           alt="تشكيلة راقية من الأدوات المنزلية ومستلزمات المطبخ مرتبة على طاولة كريمية قرب نافذة مشمسة"
+          fill
+          preload
+          sizes="100vw"
           className="ken-burns size-full object-cover"
-          fetchPriority="high"
-          width={1344}
-          height={768}
         />
         {/* gradient overlays for readability */}
-        <div className="absolute inset-0 bg-gradient-to-l from-forest-deep/95 via-forest-deep/55 to-forest-deep/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/85 via-transparent to-forest-deep/30" />
+        <div className="absolute inset-0 bg-linear-to-l from-forest-deep/95 via-forest-deep/55 to-forest-deep/20" />
+        <div className="absolute inset-0 bg-linear-to-t from-forest-deep/85 via-transparent to-forest-deep/30" />
       </div>
 
       {/* Decorative gold frame */}
@@ -75,18 +76,24 @@ export function Hero() {
               />
             </button>
 
-            <button
-              type="button"
-              onClick={() => scrollTo("contact")}
+            <a
+              href={getGeneralWhatsAppUrl(0)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2.5 rounded-full border border-warmwhite/35 bg-warmwhite/0 px-7 py-3.5 text-sm sm:text-base font-semibold text-warmwhite backdrop-blur-sm transition-all hover:bg-warmwhite/10 hover:border-warmwhite/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-forest"
             >
-              <Phone className="size-4" aria-hidden="true" />
-              <span>تواصل معنا</span>
-            </button>
+              <MessageCircle className="size-4" aria-hidden="true" />
+              <span>تواصل عبر واتساب</span>
+            </a>
           </div>
 
           {/* Quick contact strip */}
           <div className="reveal reveal-delay-4 mt-10 sm:mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 text-ivory/70 text-sm">
+            <span className="inline-flex items-center gap-2 text-gold-soft font-medium">
+              <Award className="size-4 text-gold" aria-hidden="true" />
+              <span>{BUSINESS.foundedLabel}</span>
+            </span>
+            <span className="hidden sm:inline-block h-4 w-px bg-gold/30" aria-hidden="true" />
             <a
               href={`tel:${BUSINESS.phoneIntl}`}
               className="inline-flex items-center gap-2 hover:text-gold transition-colors"

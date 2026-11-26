@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo, Tajawal, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
+import { BUSINESS } from "@/lib/brand";
+import { getSiteUrl } from "@/lib/site-url";
+import { InquiryListProvider } from "@/components/site/inquiry-list-provider";
+import { InquiryListSheet } from "@/components/site/inquiry-list-sheet";
+import { MobileActionBar } from "@/components/site/mobile-action-bar";
 import { Toaster } from "@/components/ui/toaster";
 
 const cairo = Cairo({
@@ -24,7 +29,7 @@ const cormorant = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
 });
 
-const SITE_URL = "https://ayman-home-madaba.example";
+const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -104,13 +109,34 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "HomeGoodsStore",
-    name: "معرض أيمن للأدوات المنزلية",
-    alternateName: "AYMAN HOME MADABA",
+    name: BUSINESS.arName,
+    alternateName: BUSINESS.enName,
+    url: SITE_URL,
+    foundingDate: String(BUSINESS.foundedYear),
     description:
-      "معرض متخصص في بيع الأدوات والمستلزمات المنزلية ومستلزمات المطبخ في مادبا.",
-    image: "/images/hero.jpg",
-    logo: "/images/logo.png",
-    telephone: "+962776066531",
+      "معرض متخصص في بيع الأدوات والمستلزمات المنزلية ومستلزمات المطبخ في مادبا منذ عام 2000.",
+    image: `${SITE_URL}/images/hero.jpg`,
+    logo: `${SITE_URL}/images/logo.png`,
+    telephone: BUSINESS.phoneIntl,
+    hasMap: BUSINESS.mapsUrl,
+    sameAs: [BUSINESS.social.facebook],
+    paymentAccepted: "Cash, CliQ, Visa",
+    currenciesAccepted: "JOD",
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Saturday",
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+        ],
+        opens: BUSINESS.hours.opens,
+        closes: BUSINESS.hours.closes,
+      },
+    ],
     address: {
       "@type": "PostalAddress",
       streetAddress: "شارع العشاق سابقًا، مقابل مطعم الساعة",
@@ -118,25 +144,35 @@ export default function RootLayout({
       addressCountry: "JO",
     },
     areaServed: "Madaba, Jordan",
-    contactPoint: {
+    contactPoint: BUSINESS.phones.map((phone) => ({
       "@type": "ContactPoint",
-      telephone: "+962776066531",
+      telephone: phone.intl,
       contactType: "customer service",
       availableLanguage: ["ar"],
-    },
+    })),
   };
 
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body
-        className={`${cairo.variable} ${tajawal.variable} ${cormorant.variable} font-sans antialiased bg-background text-foreground`}
+        className={`${cairo.variable} ${tajawal.variable} ${cormorant.variable} font-sans antialiased bg-background text-foreground pb-20 lg:pb-0`}
       >
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:right-4 focus:z-100 focus:rounded-full focus:bg-forest focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-ivory focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-gold"
+        >
+          تخطَّ إلى المحتوى الرئيسي
+        </a>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {children}
-        <Toaster />
+        <InquiryListProvider>
+          {children}
+          <InquiryListSheet />
+          <MobileActionBar />
+          <Toaster />
+        </InquiryListProvider>
       </body>
     </html>
   );

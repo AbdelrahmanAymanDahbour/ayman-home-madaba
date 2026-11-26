@@ -1,533 +1,236 @@
 # معرض أيمن للأدوات المنزلية — AYMAN HOME MADABA
 
-> Premium Arabic (RTL) website for a home & kitchenware retail store in Madaba, Jordan.
-> Built with Next.js 16, React 19, TypeScript 5, Tailwind CSS 4, and shadcn/ui.
+> Arabic-first (RTL) digital showroom and smart WhatsApp commerce website for **معرض أيمن للأدوات المنزلية — AYMAN HOME MADABA** (Madaba, Jordan — established 2000).
+
+Built with **Next.js 16.4.5** (App Router, `next build --webpack`, `output: "standalone"`), **React 19**, **TypeScript 5** (`strict: true`), **Tailwind CSS v4**, and **Radix UI / shadcn/ui** primitives.
 
 ---
 
-## 1. Project overview
+## 1. Overview & Verified Features
 
-This repository contains the complete, production-minded marketing website for
-**معرض أيمن للأدوات المنزلية — AYMAN HOME MADABA**, a retail store specializing
-in household and kitchenware products in Madaba, Jordan.
-
-The website is **Arabic-first and right-to-left (RTL)** throughout. It presents
-the store's six confirmed product categories, an editorial showcase, a brand
-story section, and a contact section with a clickable phone number and a Google
-Maps search link based on the supplied address.
-
-### What this project is — and is not
-
-| ✅ This project IS                                       | ❌ This project is NOT                              |
-|----------------------------------------------------------|-----------------------------------------------------|
-| A polished, responsive marketing site                    | An e-commerce store with a shopping cart / checkout |
-| A single-page Arabic RTL experience                      | A multi-page CMS or blog                            |
-| A foundation you can extend with real products later     | A live inventory system                             |
-| Built with maintainable, typed, linted components        | A back-office admin panel                           |
-
-### Honest tradeoffs (no invented data)
-
-- All imagery is **illustrative** (AI-generated still-life photography in the
-  brand palette). It is not represented as photography of the actual store.
-- No prices, ratings, reviews, stock levels, customer testimonials, opening
-  hours, or verified map coordinates are invented.
-- The WhatsApp link is included but labeled as conditional — it only works if
-  the supplied phone number is registered with WhatsApp.
-- The Google Maps link is **search-based** on the supplied Arabic address. It
-  can be upgraded to a verified coordinates-based pin once the owner confirms
-  the exact location.
+- **100% Static / SSG Architecture (11 Prerendered Routes):**
+  - Static routes (`○`): `/`, `/_not-found`, `/robots.txt`, `/sitemap.xml`
+  - Statically generated category pages (`● SSG` via `generateStaticParams`):
+    - `/categories/pots-pans` (الطناجر والمقالي)
+    - `/categories/plates-glasses` (الصحون والكاسات)
+    - `/categories/tableware` (أدوات المائدة)
+    - `/categories/storage` (أدوات التخزين والتنظيم)
+    - `/categories/appliances` (الأجهزة المنزلية)
+    - `/categories/kitchen-tools` (مستلزمات وأدوات المطبخ)
+- **Smart WhatsApp Commerce (`src/lib/whatsapp.ts`):**
+  - Confirmed primary (`0776066531`) and secondary (`0785218113`) phone & WhatsApp numbers.
+  - Pre-filled contextual Arabic messages for general inquiries, individual categories, and full saved inquiry lists.
+- **Saved Inquiry List — «قائمة الاستفسار وتجهيز البيت / العرائس»:**
+  - Hydration-safe React 19 store powered by `useSyncExternalStore` + `localStorage` (`ayman-home-inquiry-list-v1`) with cross-tab sync and private-browsing error guards.
+  - RTL slide-over Radix `Sheet` with per-item notes, optional general note, Arabic `Toast` feedback, and one-tap WhatsApp submission to either store number.
+- **Verified Store Trust Layer (`src/lib/brand.ts`):**
+  - Heritage since **2000** (over 25 years in Madaba), owner **أيمن عبدالله دحبور**.
+  - Verified hours (Sat–Thu `10:00`–`20:00`, Friday closed), payment methods (Cash, CliQ, Visa), and delivery rates (`1–3 JOD` inside Madaba, `5 JOD` other governorates).
+  - Verified Google Maps pin link + keyless embed, official Facebook page, 1-tap copy phone/address actions, and a sticky mobile bottom CTA bar (`< lg`).
+  - Three verified brand logos in the About strip (`SAMIX`, `Castro`, `Al-Aseel`) and a verified 6-question Arabic RTL FAQ Accordion with `FAQPage` JSON-LD.
+- **Structured Data & SEO:**
+  - `HomeGoodsStore` JSON-LD in `src/app/layout.tsx`, `BreadcrumbList` + `CollectionPage` JSON-LD in `src/app/categories/[slug]/page.tsx`, and `FAQPage` JSON-LD in `src/components/site/faq.tsx`.
+  - Unified site origin helper (`src/lib/site-url.ts`) powering canonical URLs, Open Graph metadata, `src/app/robots.ts`, and `src/app/sitemap.ts`.
 
 ---
 
-## 2. Technology stack
+## 2. Technology Stack & Package Inventory
 
-| Layer            | Technology                                                        | Version (in `package.json`) |
-|------------------|-------------------------------------------------------------------|------------------------------|
-| Framework        | [Next.js](https://nextjs.org/) (App Router, Turbopack)            | `^16.1.1`                    |
-| Language         | [TypeScript](https://www.typescriptlang.org/)                     | `^5`                         |
-| UI library       | [React](https://react.dev/)                                       | `^19.0.0`                    |
-| Styling          | [Tailwind CSS](https://tailwindcss.com/) 4                        | `^4`                         |
-| Components       | [shadcn/ui](https://ui.shadcn.com/) (New York style)              | via `components.json`        |
-| Icons            | [lucide-react](https://lucide.dev/)                               | `^0.525.0`                   |
-| Animations       | [framer-motion](https://www.framer.com/motion/) + custom CSS      | `^12.23.2`                   |
-| Forms            | [react-hook-form](https://react-hook-form.com/) + [zod](https://zod.dev) | `^7.60.0` / `^4.0.2` |
-| State            | [zustand](https://zustand.docs.pmnd.rs/) + [@tanstack/react-query](https://tanstack.com/query/) | `^5.0.6` / `^5.82.0` |
-| Database (ready, unused at runtime) | [Prisma](https://www.prisma.io/) + SQLite       | `^6.11.1`                    |
-| Auth (ready, unused)               | [NextAuth.js](https://next-auth.js.org/) v4         | `^4.24.11`                   |
-| Fonts             | Cairo + Tajawal + Cormorant Garamond via `next/font`             | (Google Fonts)               |
-| Linter            | ESLint 9 (flat config) + `eslint-config-next`                    | `^9`                         |
-| Image optimization| [sharp](https://sharp.pixelplumbing.com/)                        | `^0.34.3`                    |
+`package.json` contains **22 packages total** (`13` dependencies + `9` devDependencies) and **5 npm scripts** (`dev`, `build`, `start`, `lint`, `typecheck`).
 
-### Recommended runtime
+| Layer | Technology | Notes |
+| --- | --- | --- |
+| Framework | Next.js `16.4.5` (`^16.1.1`) | App Router, `next build --webpack`, `output: "standalone"` |
+| UI & Runtime | React `19` (`^19.0.0`) | Server Components by default; small client leaf components |
+| Language | TypeScript `5` (`^5`) | Strict mode (`strict: true`, `tsc --noEmit`) |
+| Styling | Tailwind CSS v4 (`^4`) | `@tailwindcss/postcss`, `@theme inline` tokens, `tw-animate-css` |
+| Accessible Overlays | Radix UI + shadcn/ui | `11` kept primitives in `src/components/ui/` (`Accordion`, `Dialog`, `Sheet`, `Toast`, etc.) |
+| Icons & Media | `lucide-react`, `sharp` | `next/image` optimization + local SVG serving (`unoptimized`) |
+| Fonts | Cairo, Tajawal, Cormorant Garamond | Self-hosted at build time via `next/font/google` |
+| Linting | ESLint `9` + `eslint-config-next` | Pure Core Web Vitals + TypeScript flat config |
 
-| Tool         | Version                       | Notes                                                  |
-|--------------|-------------------------------|--------------------------------------------------------|
-| Node.js      | **22.x LTS** (≥ 18.18.0)      | Pinned in `.nvmrc`. Use `nvm use` / `fnm use`.         |
-| Bun          | **1.3+** (optional)           | Faster installs & dev server. Not required.            |
-| npm / pnpm / yarn | latest                  | Any modern package manager works.                      |
-| OS           | macOS, Linux, or Windows (WSL recommended on Windows) | The `dev`/`build` scripts use only cross-platform Node.js CLIs. |
+### Runtime Requirements
+
+- **Node.js:** `>= 18.18.0` (Node 22 LTS pinned in `.nvmrc`)
+- **Package Manager:** `npm` (tracks `package-lock.json`)
 
 ---
 
-## 3. Project structure
+## 3. Project Structure
 
-```
+```text
 ayman-home-madaba/
-├── .env.example                 ← copy to .env, adjust values
-├── .gitignore
-├── .nvmrc                       ← Node 22 LTS
+├── .env.example                       # Environment template (copy to .env)
+├── .gitignore                         # Ignores .env, .next/, .next-profiles/, node_modules/
+├── .nvmrc                             # Node 22 LTS
 ├── .vscode/
-│   ├── extensions.json          ← recommended VS Code extensions
-│   └── settings.json            ← editor settings (ESLint, Tailwind, Prettier)
-├── README.md                    ← you are here
-├── bun.lock                     ← lockfile (use `bun install`) — or delete to regenerate with your PM of choice
-├── components.json              ← shadcn/ui config (New York style, lucide icons)
-├── eslint.config.mjs            ← ESLint flat config
-├── next.config.ts               ← Next.js config (output: "standalone")
-├── next-env.d.ts                ← Next.js TypeScript ambient types
-├── package.json                 ← scripts and dependencies
-├── postcss.config.mjs           ← Tailwind CSS 4 PostCSS plugin
-├── tailwind.config.ts           ← legacy Tailwind config (colors map to CSS vars in globals.css)
-├── tsconfig.json                ← TypeScript config (@/* → ./src/*)
-├── prisma/
-│   └── schema.prisma            ← Prisma schema (User, Post) — currently unused by the website
+│   ├── extensions.json
+│   └── settings.json
+├── README.md
+├── components.json                    # shadcn/ui config (New York style, Lucide icons)
+├── eslint.config.mjs                  # ESLint 9 flat config
+├── next.config.ts                     # standalone output, reactStrictMode, security headers
+├── package.json                       # 5 scripts, 22 packages (13 deps + 9 devDeps)
+├── package-lock.json
+├── postcss.config.mjs                 # @tailwindcss/postcss
+├── tsconfig.json                      # strict TypeScript (@/* -> ./src/*)
 ├── public/
-│   ├── images/                  ← 9 AI-generated brand images + the original logo.png
-│   │   ├── cat-appliances.jpg
-│   │   ├── cat-cutlery.jpg
-│   │   ├── cat-plates.jpg
-│   │   ├── cat-pots.jpg
-│   │   ├── cat-storage.jpg
-│   │   ├── cat-tools.jpg
-│   │   ├── hero.jpg
-│   │   ├── showcase.jpg
-│   │   ├── showcase-detail.jpg
-│   │   └── logo.png             ← the supplied AYMAN HOME MADABA logo
-│   ├── logo.svg                 ← generic placeholder (not used by the site)
-│   └── robots.txt
+│   └── images/
+│       ├── brands/
+│       │   ├── al-aseel.svg           # Al-Aseel vector logo
+│       │   ├── castro.jpg             # Castro trimmed logo (484x116)
+│       │   └── samix.png              # SAMIX logo (1249x433)
+│       ├── cat-appliances.jpg
+│       ├── cat-cutlery.jpg
+│       ├── cat-plates.jpg
+│       ├── cat-pots.jpg
+│       ├── cat-storage.jpg
+│       ├── cat-tools.jpg
+│       ├── hero.jpg
+│       ├── logo.png                   # Optimized store emblem (256x256)
+│       └── showcase-detail.jpg
 └── src/
-    ├── app/                     ← Next.js App Router
-    │   ├── api/
-    │   │   └── route.ts         ← placeholder /api health-check (returns { message: "Hello, world!" })
-    │   ├── globals.css          ← Tailwind 4 import + brand tokens + custom animations
-    │   ├── layout.tsx           ← <html lang="ar" dir="rtl"> + SEO metadata + JSON-LD schema
-    │   └── page.tsx             ← composes the 6 site sections + useReveal hook
+    ├── app/
+    │   ├── categories/
+    │   │   └── [slug]/
+    │   │       └── page.tsx           # SSG category detail page + BreadcrumbList/CollectionPage JSON-LD
+    │   ├── error.tsx                  # Arabic RTL error boundary
+    │   ├── globals.css                # Tailwind v4 + @theme inline brand palette & reveal styles
+    │   ├── layout.tsx                 # <html lang="ar" dir="rtl">, fonts, metadata, HomeGoodsStore JSON-LD
+    │   ├── not-found.tsx              # Arabic RTL 404 page
+    │   ├── page.tsx                   # Server Component homepage
+    │   ├── robots.ts                  # Generated /robots.txt
+    │   └── sitemap.ts                 # Generated /sitemap.xml (7 URLs)
     ├── components/
-    │   ├── site/                ← the website's own components
-    │   │   ├── site-header.tsx  ← sticky header + mobile menu
-    │   │   ├── hero.tsx         ← full-svh hero with Ken Burns background
-    │   │   ├── categories.tsx   ← 6 categories + search + filter + detail dialog
-    │   │   ├── showcase.tsx     ← editorial mosaic on dark forest background
-    │   │   ├── about.tsx        ← brand story + values
-    │   │   ├── contact.tsx      ← phone + WhatsApp + Google Maps embed
-    │   │   └── site-footer.tsx  ← footer with quick nav + contact + scroll-to-top
-    │   └── ui/                  ← 48 shadcn/ui primitive components (button, card, dialog, …)
+    │   ├── site/
+    │   │   ├── about.tsx              # Server Component brand story, values & 3-brand logo strip
+    │   │   ├── add-to-inquiry-button.tsx
+    │   │   ├── categories.tsx         # Interactive category filter, search & Radix Dialog quick view
+    │   │   ├── contact.tsx            # Server Component contact cards, 1-tap copy & Maps embed
+    │   │   ├── copy-button.tsx        # Client leaf clipboard copy button with toast feedback
+    │   │   ├── faq.tsx                # Server Component RTL FAQ Accordion + FAQPage JSON-LD
+    │   │   ├── hero.tsx               # Hero section with priority next/image & WhatsApp CTA
+    │   │   ├── inquiry-list-provider.tsx
+    │   │   ├── inquiry-list-sheet.tsx # Radix Sheet drawer for saved inquiry list
+    │   │   ├── mobile-action-bar.tsx  # Sticky < lg bottom quick-action bar
+    │   │   ├── reveal-observer.tsx    # Client scroll-reveal observer mount
+    │   │   ├── showcase.tsx           # Editorial showcase mosaic
+    │   │   ├── site-footer.tsx        # Cross-route navigation, verified contact & scroll-to-top
+    │   │   └── site-header.tsx        # Sticky header, Radix Sheet mobile nav & inquiry list trigger
+    │   └── ui/                        # 11 kept shadcn/ui primitives
+    │       ├── accordion.tsx
+    │       ├── badge.tsx
+    │       ├── button.tsx
+    │       ├── card.tsx
+    │       ├── dialog.tsx
+    │       ├── input.tsx
+    │       ├── sheet.tsx
+    │       ├── skeleton.tsx
+    │       ├── tabs.tsx
+    │       ├── toast.tsx
+    │       └── toaster.tsx
     ├── hooks/
-    │   ├── use-mobile.ts        ← viewport breakpoint hook
-    │   ├── use-reveal.ts        ← IntersectionObserver fade-up animation hook
-    │   └── use-toast.ts         ← toast notifications hook
+    │   ├── use-reveal.ts              # IntersectionObserver + MutationObserver reveal hook
+    │   └── use-toast.ts               # Toast state dispatcher
     └── lib/
-        ├── brand.ts             ← single source of truth for business data + categories
-        ├── db.ts                ← Prisma client singleton
-        └── utils.ts             ← cn() className helper
+        ├── brand.ts                   # Single source of truth: business facts, categories, brands, FAQs
+        ├── site-url.ts                # Normalized NEXT_PUBLIC_SITE_URL resolver
+        ├── utils.ts                   # cn() className utility
+        └── whatsapp.ts                # Contextual WhatsApp URL builders
 ```
 
 ---
 
-## 4. Quick start (local development)
+## 4. Local Development & Scripts
 
-### 4.1. Prerequisites
-
-Install **one** of:
-
-- [Node.js 22 LTS](https://nodejs.org/en/download) + npm (ships with Node)
-- [Bun 1.3+](https://bun.sh/) (optional — faster installs and dev server)
-
-If you use `nvm` or `fnm`:
+### Setup
 
 ```bash
-nvm use        # reads .nvmrc → Node 22
-# or
-fnm use
-```
-
-### 4.2. Install dependencies
-
-```bash
-# Option A — npm (default with Node.js)
 npm install
-
-# Option B — Bun (faster; matches the included bun.lock)
-bun install
-
-# Option C — pnpm
-pnpm install
-
-# Option D — yarn
-yarn install
-```
-
-> ℹ️ If you choose a package manager other than Bun, you may delete `bun.lock`
-> to avoid confusion. Your package manager will create its own lockfile
-> (`package-lock.json` / `pnpm-lock.yaml` / `yarn.lock`).
-
-### 4.3. Configure environment
-
-```bash
 cp .env.example .env
-```
-
-The default `.env` points the Prisma SQLite database to a local file
-(`./db/custom.db`). No external services are required.
-
-### 4.4. Initialize the local database (optional — only if you'll use Prisma)
-
-```bash
-npm run db:generate    # generate the Prisma client
-npm run db:push        # create the SQLite database file & tables
-```
-
-> ℹ️ The website itself does **not** read or write to the database at runtime.
-> These commands are only needed if you start extending the project with
-> server-side data via Prisma.
-
-### 4.5. Start the dev server
-
-```bash
 npm run dev
-# or: bun dev / pnpm dev / yarn dev
 ```
 
-Open <http://localhost:3000> in your browser. The dev server supports
-hot-module reload (HMR) — edits to any file under `src/` are reflected
-instantly.
+Open <http://localhost:3000>.
 
-### 4.6. Open in VS Code
+### Available npm Scripts
 
-```bash
-code .
-```
-
-VS Code will prompt you to install the recommended extensions (ESLint,
-Prettier, Tailwind CSS IntelliSense, Prisma). The included
-`.vscode/settings.json` configures format-on-save and ESLint auto-fix.
+| Script | Command | Purpose |
+| --- | --- | --- |
+| `npm run dev` | `next dev -p 3000` | Start local development server with HMR |
+| `npm run build` | `next build --webpack` | Produce optimized production + standalone build |
+| `npm run start` | `next start -p 3000` | Serve the compiled production build |
+| `npm run lint` | `eslint .` | Run ESLint 9 checks (`0` errors / `0` warnings) |
+| `npm run typecheck` | `tsc --noEmit` | Run strict TypeScript type checking |
 
 ---
 
-## 5. Available npm scripts
+## 5. Environment Variables & Production Deployment
 
-| Script                | What it does                                                          |
-|-----------------------|------------------------------------------------------------------------|
-| `npm run dev`         | Start the Next.js dev server with HMR on <http://localhost:3000>.     |
-| `npm run build`       | Create an optimized production build in `.next/`.                     |
-| `npm start`           | Serve the production build on <http://localhost:3000>.                 |
-| `npm run lint`        | Run ESLint across the project.                                         |
-| `npm run typecheck`   | Run `tsc --noEmit` for full TypeScript type checking.                  |
-| `npm run db:push`     | Apply the Prisma schema to the SQLite database.                        |
-| `npm run db:generate` | Regenerate the Prisma client after editing `schema.prisma`.            |
-| `npm run db:migrate`  | Create and apply a new Prisma migration (dev mode).                    |
-| `npm run db:reset`    | Drop and recreate the database (dev mode — **destroys data**).         |
-| `npm run db:studio`   | Open Prisma Studio (a local GUI for inspecting the database).          |
+Copy `.env.example` to `.env` for local development. Only two environment variables exist:
 
-### Cross-platform notes
+| Variable | Required in Production? | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | **Yes** | Public canonical site origin (e.g. `https://aymanhome.jo`), without a trailing slash. Defaults to `http://localhost:3000` when unset. |
+| `NEXT_TELEMETRY_DISABLED` | Optional | Set to `1` to disable anonymous Next.js telemetry locally. |
 
-- The `dev`, `build`, and `start` scripts use only the cross-platform
-  `next` CLI — they work on macOS, Linux, and Windows without modification.
-- The original sandbox-only `tee dev.log` redirection and `cp -r` shell
-  commands have been removed for portability. The Next.js standalone output
-  is still produced (see `next.config.ts` → `output: "standalone"`), but
-  copying the standalone bundle to a deployable folder is now your deploy
-  target's responsibility (Vercel, Docker, etc.).
+> **Important before deploying (Vercel or self-hosted):** Set `NEXT_PUBLIC_SITE_URL` to your live production HTTPS domain **before running `npm run build`** so `/sitemap.xml`, `/robots.txt`, canonical links, JSON-LD URLs, and Open Graph metadata point to your live domain instead of `http://localhost:3000`.
+
+### Deploying to Vercel
+
+1. Push this repository to GitHub and import it in [Vercel](https://vercel.com).
+2. Add `NEXT_PUBLIC_SITE_URL` in **Project Settings → Environment Variables** (Production).
+3. Deploy — Vercel automatically builds and serves all static and SSG routes.
+
+### Self-Hosted Standalone Build
+
+`next.config.ts` sets `output: "standalone"`. After `npm run build`, serve `.next/standalone/server.js` alongside `.next/static` and `public/`.
 
 ---
 
-## 6. Production build
+## 6. Security & Production Smoke-Test Checklist
+
+### Active Security Measures
+
+- **HTTP Security Headers (`next.config.ts` on `/(.*)`):**
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `X-Frame-Options: SAMEORIGIN`
+- **Zero client-side secrets:** `.env` is ignored by Git (`.gitignore`); only safe public config exists in `.env.example`.
+- **Trusted static JSON-LD only:** `dangerouslySetInnerHTML` is used exclusively with `JSON.stringify(...)` over trusted static business/FAQ/category metadata in `src/app/layout.tsx`, `src/app/categories/[slug]/page.tsx`, and `src/components/site/faq.tsx`.
+- **Safe local SVGs:** Local SVG brand logos are served via `next/image` with `unoptimized` without enabling `dangerouslyAllowSVG`.
+
+### Pre-Release Verification Commands
 
 ```bash
-# 1. Install dependencies (if not already done)
-npm install
-
-# 2. Build the optimized production bundle
+npm run typecheck
+npm run lint
 npm run build
-
-# 3. Start the production server
-npm start
+npm run start
 ```
 
-The build output goes to `.next/`. With `output: "standalone"` enabled in
-`next.config.ts`, Next.js also produces a self-contained `.next/standalone/`
-folder that can be deployed as a Docker image or copied to a server.
-
-### Verifying the build locally
-
-```bash
-npm run build && npm start
-# open http://localhost:3000 — should render the same as dev mode but faster
-```
+Verify on the running server:
+- HTTP `200` on `/`, all 6 `/categories/[slug]` routes, `/robots.txt`, `/sitemap.xml`, and `/images/brands/{samix.png,castro.jpg,al-aseel.svg}`.
+- HTTP `404` on `/categories/non-existent-slug`.
+- All 3 security headers returned on `/`.
+- Adding/removing categories updates the Inquiry List drawer, persists across reload, fires Arabic toast notifications, and generates a formatted WhatsApp message.
 
 ---
 
-## 7. Platform-specific dependencies and external services
-
-The website is **self-contained** — no external API calls are made from the
-browser. The only third-party resource loaded at runtime is the Google Maps
-`<iframe>` embed in the Contact section, which works without an API key.
-
-| Dependency / Service            | Required? | Notes                                                                                |
-|---------------------------------|-----------|--------------------------------------------------------------------------------------|
-| Node.js ≥ 18.18.0               | ✅ Yes    | Use Node 22 LTS (see `.nvmrc`).                                                      |
-| A package manager (npm/pnpm/yarn/bun) | ✅ Yes | npm ships with Node.                                                                 |
-| SQLite                          | ⚠️ Optional | Only if you use Prisma. The DB is a local file — no server install needed.        |
-| Google account / API key        | ❌ No      | The Maps embed uses the keyless `maps.google.com/maps?q=...` URL.                    |
-| Any payment / shipping / SMS API | ❌ No     | None are integrated.                                                                  |
-| Image generation SDK (`z-ai-web-dev-sdk`) | ❌ No | Listed under `optionalDependencies`. Was used to generate the brand imagery during the original build. The website does **not** import it at runtime. You can safely remove it with `npm uninstall z-ai-web-dev-sdk` if you don't need to regenerate images. |
-| `sharp`                         | ✅ Yes    | Required by Next.js for next/image optimization. Auto-installs on most platforms; on Alpine Linux you may need `apk add build-base gcc musl-dev`. |
-| Caddy / Nginx                   | ❌ No      | The original `Caddyfile` from the sandbox is **not** included. Use any reverse proxy you like in production (or deploy to Vercel / Netlify). |
-
-### Fonts
-
-The three font families (Cairo, Tajawal, Cormorant Garamond) are loaded via
-`next/font/google` in `src/app/layout.tsx`. They are downloaded at build
-time and self-hosted by Next.js — no runtime Google Fonts requests are made.
-
----
-
-## 8. Security checklist
-
-| Item                                                  | Status |
-|------------------------------------------------------|--------|
-| No API keys / secrets in source code                 | ✅ Verified — `grep -rn -E "(api[_-]?key\|secret\|password\|token\|sk-\|pk-)" src/` returns no matches. |
-| No credentials in `public/`                          | ✅ Verified |
-| Real `.env` ignored by Git                           | ✅ See `.gitignore` |
-| `.env.example` contains no real values               | ✅ Contains only placeholder / safe defaults |
-| No third-party trackers / analytics                  | ✅ None added |
-| No `dangerouslySetInnerHTML` on user input           | ✅ Only used in `layout.tsx` for the trusted JSON-LD schema |
-| `z-ai-web-dev-sdk` (was used in the sandbox to generate images) is not imported anywhere in `src/` | ✅ Verified — `grep -rn "z-ai-web-dev-sdk" src/` returns no matches. |
-
----
-
-## 9. Customizing the website
-
-### 9.1. Business information (single source of truth)
-
-All business data — Arabic name, English name, phone number (display +
-international format), address, Google Maps link, brand values, and the six
-product categories — lives in **one file**:
-
-```
-src/lib/brand.ts
-```
-
-Edit this file to update any factual information across the entire site.
-
-### 9.2. Brand colors and typography
-
-- **Color tokens** are declared as CSS variables in `src/app/globals.css`
-  under `:root`. The brand palette:
-  - Deep forest green: `#20352A`
-  - Darker green: `#17271F`
-  - Elegant champagne gold: `#D3B77F`
-  - Warm ivory: `#F4F0E7`
-  - Soft sage: `#DCE0D4`
-  - Charcoal text: `#292B27`
-  - Warm white: `#FCFAF5`
-- **Fonts** are configured in `src/app/layout.tsx` via `next/font/google`.
-
-### 9.3. Adding real products later
-
-The Categories component is intentionally structured so each category can
-later be connected to a real data source:
-
-1. Add a `Product` model to `prisma/schema.prisma`.
-2. Run `npm run db:migrate` to apply it.
-3. Replace the static `CATEGORIES` array in `src/lib/brand.ts` with a
-   server fetch (e.g., in a Server Component parent) and pass real products
-   down as props.
-
-The visual layout, animations, and category card design do not need to
-change.
-
-### 9.4. Replacing the illustrative images
-
-The 9 brand images live in `public/images/`. They are AI-generated still-life
-photography used to illustrate each product category.
-
-To replace them with real photography of the store's products:
-
-1. Drop the new image files into `public/images/` (keep the same filenames,
-   or update the paths in `src/lib/brand.ts`).
-2. Recommended dimensions: 1344×768 for `hero.jpg`, 1024×1024 for category
-   images, 768×1344 for `showcase-detail.jpg`, 1344×768 for `showcase.jpg`.
-
----
-
-## 10. Deploying to production
-
-### 10.1. Vercel (recommended — Next.js's official host)
-
-1. Push the project to a GitHub/GitLab/Bitbucket repository (see §11).
-2. Sign in to <https://vercel.com> and click **Add New → Project**.
-3. Import the repository. Vercel auto-detects Next.js — no configuration
-   needed.
-4. Set the only required environment variable in the Vercel dashboard:
-   - `DATABASE_URL` — if you intend to use Prisma; otherwise skip.
-5. Deploy. Vercel builds and serves the site on a free `*.vercel.app`
-   domain; you can attach a custom domain later.
-
-### 10.2. Self-hosted (Docker)
-
-A minimal `Dockerfile` for the standalone build:
-
-```dockerfile
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
-FROM node:22-alpine AS runner
-WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
-EXPOSE 3000
-CMD ["node", "server.js"]
-```
-
-Build and run:
-
-```bash
-docker build -t ayman-home-madaba .
-docker run -p 3000:3000 ayman-home-madaba
-```
-
-> The Dockerfile above is **not** included in this export — paste it into a
-> new `Dockerfile` at the project root if you need it.
-
----
-
-## 11. Downloading and exporting the project
-
-This export was packaged as a single ZIP file. Two ways to obtain it:
-
-### 11.1. Download the ZIP (already prepared)
-
-A ready-to-use archive is provided alongside this README:
-
-```
-ayman-home-madaba.zip
-```
-
-**To use it locally:**
-
-1. Download `ayman-home-madaba.zip` to your machine.
-2. Unzip it:
-   - **macOS**: double-click, or `unzip ayman-home-madaba.zip`
-   - **Windows**: right-click → *Extract All…*, or use 7-Zip
-   - **Linux**: `unzip ayman-home-madaba.zip`
-3. `cd ayman-home-madaba`
-4. Follow **§4. Quick start** above.
-
-### 11.2. Push to a new GitHub repository
-
-After unzipping locally:
-
-```bash
-cd ayman-home-madaba
-
-# Initialize a fresh Git history (the export does NOT include .git)
-git init
-git add .
-git commit -m "Initial commit: AYMAN HOME MADABA website"
-
-# Create an empty repo on GitHub first (https://github.com/new),
-# then connect and push:
-git branch -M main
-git remote add origin https://github.com/<your-username>/ayman-home-madaba.git
-git push -u origin main
-```
-
-> ℹ️ The `.gitignore` already excludes `node_modules/`, `.next/`, `.env`,
-> `*.log`, the local SQLite database, and other local-only files. Verify
-> with `git status` before pushing.
-
-### 11.3. Alternative: clone via GitHub CLI
-
-If you have the [GitHub CLI](https://cli.github.com/) installed:
-
-```bash
-gh repo create ayman-home-madaba --public --source=. --remote=origin --push
-```
-
----
-
-## 12. Verifying everything works (smoke test)
-
-After installation, run this checklist to confirm the project is healthy:
-
-```bash
-# 1. Dependencies installed cleanly
-npm run lint           # → no errors, no warnings
-
-# 2. Types are sound
-npm run typecheck      # → no output (success)
-
-# 3. Dev server runs
-npm run dev            # → http://localhost:3000 loads the homepage
-
-# 4. Production build succeeds
-npm run build          # → "✓ Compiled successfully" + route table printed
-npm start              # → http://localhost:3000 still loads the homepage
-```
-
-### Manual functional checks (in the browser)
-
-- [ ] Header nav links scroll smoothly to each section.
-- [ ] Mobile menu (hamburger) opens, locks body scroll, closes on Escape.
-- [ ] Category search filters cards live (e.g., typing "مقالي" shows only
-      the pots & pans card).
-- [ ] Filter chips at the top isolate a single category.
-- [ ] Clicking a category card opens a detail dialog; the dialog closes via
-      the × button, the backdrop, or the Escape key.
-- [ ] The phone number is a clickable `tel:+962776066531` link.
-- [ ] The Google Maps link opens a Maps search for the supplied address.
-- [ ] No horizontal scrollbar appears at 360 / 390 / 768 / 1024 / 1440 px
-      viewport widths.
-- [ ] Animations respect `prefers-reduced-motion` (set in OS settings to
-      verify).
-
----
-
-## 13. License & attribution
-
-- **Source code**: proprietary — owned by the business owner.
-- **Logo** (`public/images/logo.png`): supplied by the business owner; do
-  not modify or redistribute without permission.
-- **Photography** (`public/images/*.jpg`): AI-generated illustrative
-  imagery in the brand palette. Not photographs of the actual store.
-- **Fonts** (Cairo, Tajawal, Cormorant Garamond): licensed under the Open
-  Font License via Google Fonts.
-- **shadcn/ui components** (`src/components/ui/`): MIT-licensed — see
-  <https://github.com/shadcn-ui/ui>.
-
----
-
-## 14. Contact
-
-| Field                | Value                                                                |
-|----------------------|----------------------------------------------------------------------|
-| Arabic business name | معرض أيمن للأدوات المنزلية                                            |
-| English brand name   | AYMAN HOME MADABA                                                    |
-| Owner                | أيمن عبدالله دحبور                                                   |
-| Address              | مادبا، شارع العشاق سابقًا، مقابل مطعم الساعة.                          |
-| Phone (display)      | `0776066531`                                                         |
-| Phone (international)| `+962776066531` (clickable `tel:` link on the website)              |
-
----
-
-*This README documents the exact state of the project as exported. The
-website itself is **unchanged** from its original, verified-working state —
-only infrastructure files (scripts, lockfile, README, env example) were
-prepared for clean local development in VS Code.*
+## 7. Business Data Reference
+
+All factual store data lives in `src/lib/brand.ts`:
+
+| Field | Verified Value |
+| --- | --- |
+| Arabic Name | معرض أيمن للأدوات المنزلية |
+| English Name | AYMAN HOME MADABA |
+| Owner | أيمن عبدالله دحبور |
+| Established | 2000 (`منذ عام 2000`) |
+| Address | مادبا، شارع العشاق سابقًا، مقابل مطعم الساعة. |
+| Primary Phone / WhatsApp | `0776066531` (`+962776066531`) |
+| Secondary Phone / WhatsApp | `0785218113` (`+962785218113`) |
+| Working Hours | Sat–Thu `10:00` – `20:00` \| Friday: Closed |
+| Payment Methods | Cash (كاش), CliQ (كليك), Visa (فيزا) |
+| Delivery | Madaba: `1–3 JOD` \| Other Governorates: `5 JOD` |
+| Featured Brands | SAMIX (ساميكس), Castro (كاسترو), Al-Aseel (الأصيل) |

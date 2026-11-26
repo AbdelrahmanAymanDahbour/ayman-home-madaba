@@ -1,23 +1,33 @@
 "use client";
 
-import { Phone, MapPin, ArrowUp } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Phone, MapPin, ArrowUp, MessageCircle, Clock3 } from "lucide-react";
 import { BUSINESS, NAV_LINKS } from "@/lib/brand";
+import { getGeneralWhatsAppUrl } from "@/lib/whatsapp";
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const year = new Date().getFullYear();
 
   const scrollTop = () =>
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-  const go = (href: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    const id = href.replace("#", "");
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  };
+  const handleNavClick =
+    (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (!isHome) return;
+      const el = document.getElementById(id);
+      if (el) {
+        e.preventDefault();
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    };
 
   return (
     <footer className="relative bg-forest-deep text-warmwhite">
-      <div className="h-[3px] w-full bg-gradient-to-l from-forest via-gold to-forest" />
+      <div className="h-0.75 w-full bg-linear-to-l from-forest via-gold to-forest" />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12 py-14 sm:py-16">
         <div className="grid gap-10 md:grid-cols-12">
@@ -25,8 +35,7 @@ export function SiteFooter() {
           <div className="md:col-span-5">
             <div className="flex items-center gap-3">
               <span className="grid place-items-center size-12 rounded-full overflow-hidden ring-1 ring-gold/50 bg-warmwhite">
-                { }
-                <img
+                <Image
                   src="/images/logo.png"
                   alt=""
                   className="size-full object-cover"
@@ -71,14 +80,14 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-3">
               {NAV_LINKS.map((l) => (
                 <li key={l.id}>
-                  <a
-                    href={l.href}
-                    onClick={go(l.href)}
+                  <Link
+                    href={l.id === "home" ? "/" : `/#${l.id}`}
+                    onClick={handleNavClick(l.id)}
                     className="text-sm text-ivory/80 hover:text-gold transition-colors inline-flex items-center gap-2 group"
                   >
                     <span className="h-px w-4 bg-gold/40 group-hover:w-6 transition-all" />
                     <span>{l.label}</span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -91,24 +100,49 @@ export function SiteFooter() {
             </h2>
             <ul className="mt-4 space-y-4">
               <li>
-                <a
-                  href={`tel:${BUSINESS.phoneIntl}`}
-                  className="flex items-start gap-3 group"
-                  dir="ltr"
-                >
+                <div className="flex items-start gap-3">
                   <Phone
+                    className="size-4 text-gold mt-1 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div className="flex flex-col">
+                    <span className="text-[11px] text-ivory/55">الهاتف</span>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      {BUSINESS.phones.map((phone) => (
+                        <a
+                          key={phone.intl}
+                          href={`tel:${phone.intl}`}
+                          className="font-display text-base font-semibold text-warmwhite ltr-nums hover:text-gold transition-colors"
+                          dir="ltr"
+                        >
+                          {phone.display}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <a
+                  href={getGeneralWhatsAppUrl(0)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 text-sm font-semibold text-gold hover:text-gold-soft transition-colors"
+                >
+                  <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+                  <span>تواصل معنا عبر واتساب</span>
+                </a>
+              </li>
+              <li>
+                <div className="flex items-start gap-3">
+                  <Clock3
                     className="size-4 text-gold mt-0.5 shrink-0"
                     aria-hidden="true"
                   />
-                  <span className="flex flex-col items-start">
-                    <span className="text-[11px] text-ivory/55">
-                      الهاتف
-                    </span>
-                    <span className="font-display text-base font-semibold text-warmwhite ltr-nums group-hover:text-gold transition-colors">
-                      {BUSINESS.phoneDisplay}
-                    </span>
+                  <span className="text-xs text-ivory/80 leading-relaxed">
+                    {BUSINESS.hours.weekdaysShort} • {BUSINESS.hours.friday}
                   </span>
-                </a>
+                </div>
               </li>
               <li>
                 <div className="flex items-start gap-3">
@@ -121,15 +155,26 @@ export function SiteFooter() {
                     <span className="text-sm text-warmwhite/90 leading-relaxed">
                       {BUSINESS.addressLine}
                     </span>
-                    <a
-                      href={BUSINESS.mapsQuery}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1 text-xs font-semibold text-gold hover:text-gold-soft transition-colors inline-flex items-center gap-1"
-                    >
-                      افتح الخريطة
-                      <span aria-hidden="true">↗</span>
-                    </a>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+                      <a
+                        href={BUSINESS.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-gold hover:text-gold-soft transition-colors inline-flex items-center gap-1"
+                      >
+                        <span>افتح الخريطة</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                      <a
+                        href={BUSINESS.social.facebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-ivory/80 hover:text-gold transition-colors inline-flex items-center gap-1"
+                      >
+                        <span>صفحتنا على فيسبوك</span>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </span>
                   </span>
                 </div>
               </li>

@@ -1,8 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Search, ArrowLeft, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Search, ArrowLeft, X, MessageCircle } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { AddToInquiryButton } from "@/components/site/add-to-inquiry-button";
 import { CATEGORIES, type Category } from "@/lib/brand";
+import { getCategoryWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 export function Categories() {
@@ -147,9 +157,7 @@ export function Categories() {
       </div>
 
       {/* Detail dialog */}
-      {selected && (
-        <CategoryDialog cat={selected} onClose={() => setSelected(null)} />
-      )}
+      <CategoryDialog cat={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }
@@ -158,11 +166,11 @@ function FilterChip({
   label,
   active,
   onClick,
-}: {
+}: Readonly<{
   label: string;
   active: boolean;
   onClick: () => void;
-}) {
+}>) {
   return (
     <button
       type="button"
@@ -183,11 +191,11 @@ function CategoryCard({
   cat,
   index,
   onOpen,
-}: {
+}: Readonly<{
   cat: Category;
   index: number;
   onOpen: () => void;
-}) {
+}>) {
   return (
     <article
       className={cn(
@@ -199,20 +207,18 @@ function CategoryCard({
       <button
         type="button"
         onClick={onOpen}
-        className="block w-full text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-warmwhite"
-        aria-label={`عرض تفاصيل قسم ${cat.name}`}
+        className="block w-full text-right cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-warmwhite"
+        aria-label={`معاينة سريعة لقسم ${cat.name}`}
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-forest/5">
-          { }
-          <img
+        <div className="relative aspect-4/3 overflow-hidden bg-forest/5">
+          <Image
             src={cat.image}
             alt={cat.name}
-            loading="lazy"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="size-full object-cover"
-            width={1024}
-            height={1024}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/65 via-forest-deep/5 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-forest-deep/65 via-forest-deep/5 to-transparent" />
           {/* number badge */}
           <span className="absolute top-4 right-4 grid place-items-center size-9 rounded-full bg-warmwhite/95 text-forest font-serif text-sm shadow-sm">
             {String(index + 1).padStart(2, "0")}
@@ -225,20 +231,39 @@ function CategoryCard({
             <p className="mt-1 text-sm text-ivory/85">{cat.shortDesc}</p>
           </div>
         </div>
+      </button>
 
-        <div className="flex items-center justify-between gap-3 p-5">
-          <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 sm:line-clamp-2">
-            {cat.fullDesc}
-          </p>
-          <span className="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-forest group-hover:text-gold transition-colors">
-            <span>التفاصيل</span>
+      <div className="flex flex-col gap-3 p-5">
+        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 sm:line-clamp-2">
+          {cat.fullDesc}
+        </p>
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <Link
+            href={`/categories/${cat.slug}`}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm"
+          >
+            <span>صفحة القسم</span>
             <ArrowLeft
               className="size-4 transition-transform group-hover:-translate-x-1"
               aria-hidden="true"
             />
-          </span>
+          </Link>
+          <button
+            type="button"
+            onClick={onOpen}
+            className="text-xs font-medium text-muted-foreground hover:text-forest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold rounded-sm"
+          >
+            معاينة سريعة
+          </button>
         </div>
-      </button>
+        <div className="border-t border-border/60 pt-3">
+          <AddToInquiryButton
+            category={cat}
+            variant="compact"
+            className="w-full"
+          />
+        </div>
+      </div>
     </article>
   );
 }
@@ -246,112 +271,86 @@ function CategoryCard({
 function CategoryDialog({
   cat,
   onClose,
-}: {
-  cat: Category;
+}: Readonly<{
+  cat: Category | null;
   onClose: () => void;
-}) {
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  // Close on Escape, lock body scroll, focus the panel
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    // focus close button once mounted
-    const t = window.setTimeout(() => {
-      panelRef.current
-        ?.querySelector<HTMLButtonElement>('button[aria-label="إغلاق النافذة"]')
-        ?.focus();
-    }, 30);
-
-    return () => {
-      window.removeEventListener("keydown", onKey, true);
-      document.body.style.overflow = prevOverflow;
-      window.clearTimeout(t);
-    };
-  }, [onClose]);
-
+}>) {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`تفاصيل قسم ${cat.name}`}
-      className="fixed inset-0 z-50 grid place-items-center p-4"
-      onClick={onClose}
+    <Dialog
+      open={cat !== null}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) onClose();
+      }}
     >
-      <button
-        type="button"
-        aria-label="إغلاق"
-        className="absolute inset-0 bg-forest-deep/70 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      <div
-        ref={panelRef}
-        className="relative z-10 w-full max-w-2xl bg-warmwhite rounded-2xl overflow-hidden shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="relative aspect-[16/9] overflow-hidden">
-          <img
-            src={cat.image}
-            alt={cat.name}
-            className="size-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-deep/70 to-transparent" />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق النافذة"
-            className="absolute top-4 left-4 grid place-items-center size-10 rounded-full bg-warmwhite/95 text-forest hover:bg-warmwhite transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-          <div className="absolute bottom-4 right-5">
-            <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-warmwhite">
-              {cat.name}
-            </h3>
-          </div>
-        </div>
-
-        <div className="p-6 sm:p-8">
-          <p className="text-base sm:text-lg text-foreground leading-relaxed">
-            {cat.fullDesc}
-          </p>
-          <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
-            للاطلاع على التشكيلة المتوفرة في هذا القسم، يرجى زيارة المعرض في
-            مادبا أو التواصل معنا هاتفيًا للاستفسار عن الأصناف المتوفرة حاليًا.
-          </p>
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <a
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                onClose();
-                document
-                  .getElementById("contact")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-ivory hover:bg-forest-deep transition-colors"
-            >
-              تواصل للاستفسار
-            </a>
+      {cat && (
+        <DialogContent
+          showCloseButton={false}
+          dir="rtl"
+          className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto p-0 rounded-2xl border-0 bg-warmwhite shadow-2xl gap-0"
+        >
+          <div className="relative aspect-video overflow-hidden">
+            <Image
+              src={cat.image}
+              alt={cat.name}
+              fill
+              sizes="(max-width: 672px) 100vw, 672px"
+              className="size-full object-cover"
+            />
+            <div className="absolute inset-0 bg-linear-to-t from-forest-deep/70 to-transparent" />
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold text-forest hover:bg-ivory transition-colors"
+              aria-label="إغلاق النافذة"
+              className="absolute top-4 left-4 grid place-items-center size-10 rounded-full bg-warmwhite/95 text-forest hover:bg-warmwhite transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
-              إغلاق
+              <X className="size-5" aria-hidden="true" />
             </button>
+            <div className="absolute bottom-4 right-5">
+              <DialogTitle className="font-display text-2xl sm:text-3xl font-extrabold text-warmwhite leading-tight">
+                {cat.name}
+              </DialogTitle>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+
+          <div className="p-6 sm:p-8 text-right">
+            <DialogDescription className="text-base sm:text-lg text-foreground leading-relaxed">
+              {cat.fullDesc}
+            </DialogDescription>
+            <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+              للاطلاع على التشكيلة المتوفرة في هذا القسم، يرجى زيارة المعرض في
+              مادبا أو التواصل معنا هاتفيًا للاستفسار عن الأصناف المتوفرة
+              حاليًا.
+            </p>
+            <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">
+              <a
+                href={getCategoryWhatsAppUrl(cat.name, 0)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-semibold text-ivory hover:bg-forest-deep transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                <MessageCircle className="size-4" aria-hidden="true" />
+                <span>استفسر عبر واتساب عن هذا القسم</span>
+              </a>
+              <AddToInquiryButton category={cat} />
+              <Link
+                href={`/categories/${cat.slug}`}
+                onClick={onClose}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-forest/25 bg-ivory/60 px-6 py-3 text-sm font-semibold text-forest hover:bg-ivory transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                <span>عرض صفحة القسم الكاملة</span>
+                <ArrowLeft className="size-4" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold text-forest hover:bg-ivory transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              >
+                إغلاق
+              </button>
+            </div>
+          </div>
+        </DialogContent>
+      )}
+    </Dialog>
   );
 }
